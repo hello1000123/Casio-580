@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Casio fx-580VN-X — Web Simulator</title>
+<!-- math.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/10.6.4/math.min.js" crossorigin="anonymous"></script>
+<style>
+  :root{--bg:#0b1220;--key:#2b2f36;--accent:#1f9d55;--text:#e6eef6;--muted:#9fb0c8}
+  body{background:linear-gradient(#061021,#081426);color:var(--text);font-family:Inter,Segoe UI,Roboto,Arial;margin:16px}
+  .calc{width:420px;margin:12px auto;border-radius:12px;padding:12px;background:linear-gradient(#0f1724,#07101a);box-shadow:0 8px 30px rgba(0,0,0,.6)}
+  .screen{height:110px;background:#0b1620;border-radius:8px;padding:8px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .lcd-top{color:var(--muted);font-size:13px;text-align:right;padding-right:8px}
+  .lcd-main{background:#07121a;border-radius:6px;padding:6px;font-size:18px;text-align:right;font-family:monospace;white-space:pre-wrap;max-height:72px;overflow:auto}
+  .kbd{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+  button.key{background:var(--key);color:var(--text);border:none;padding:10px;border-radius:8px;font-weight:700}
+  button.key.small{font-size:12px;padding:8px}
+  button.key.shift{background:#d9a825;color:#052020}
+  button.key.alpha{background:#d94b4b;color:#fff}
+  .wide{grid-column:span 2}
+  .tall{grid-row:span 2}
+  .mode-ind{margin-top:8px;color:var(--muted);font-size:13px;text-align:center}
+  .footer{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+  input[type=text].hidden{display:none}
+</style>
+</head>
+<body>
+<div class="calc" id="calc">
+  <div class="screen">
+    <div class="lcd-top" id="topLine">MODE: COMP &nbsp; | &nbsp; ANG: DEG</div>
+    <div class="lcd-main" id="mainLine">0</div>
+  </div>  <div class="kbd" id="keys">
+    <!-- Row 1 (Shift/Alpha/Mode/Menu) -->
+    <button class="key shift" id="btn-shift">SHIFT</button>
+    <button class="key alpha" id="btn-alpha">ALPHA</button>
+    <button class="key" id="btn-mode">MODE</button>
+    <button class="key" id="btn-math">OPTN</button>
+    <button class="key" id="btn-sto">STO</button>
+    <button class="key" id="btn-rcl">RCL</button><!-- Row 2 -->
+<button class="key" id="btn-x2">x²</button>
+<button class="key" id="btn-x3">x³</button>
+<button class="key" id="btn-pow">^</button>
+<button class="key" id="btn-root">√</button>
+<button class="key" id="btn-cbrt">³√</button>
+<button class="key" id="btn-fact">n!</button>
+
+<!-- Row 3 -->
+<button class="key" id="btn-sin">sin</button>
+<button class="key" id="btn-cos">cos</button>
+<button class="key" id="btn-tan">tan</button>
+<button class="key" id="btn-asin">sin⁻¹</button>
+<button class="key" id="btn-acos">cos⁻¹</button>
+<button class="key" id="btn-atan">tan⁻¹</button>
+
+<!-- Row 4 -->
+<button class="key" id="btn-log">log</button>
+<button class="key" id="btn-ln">ln</button>
+<button class="key" id="btn-pi">π</button>
+<button class="key" id="btn-e">e</button>
+<button class="key" id="btn-exp">EXP</button>
+<button class="key" id="btn-abs">|x|</button>
+
+<!-- Row 5 -->
+<button class="key" id="btn-7">7</button>
+<button class="key" id="btn-8">8</button>
+<button class="key" id="btn-9">9</button>
+<button class="key" id="btn-div">÷</button>
+<button class="key" id="btn-mod">mod</button>
+<button class="key" id="btn-eng">ENG</button>
+
+<!-- Row 6 -->
+<button class="key" id="btn-4">4</button>
+<button class="key" id="btn-5">5</button>
+<button class="key" id="btn-6">6</button>
+<button class="key" id="btn-mul">×</button>
+<button class="key" id="btn-frac">a/b</button>
+<button class="key" id="btn-1overx">1/x</button>
+
+<!-- Row 7 -->
+<button class="key" id="btn-1">1</button>
+<button class="key" id="btn-2">2</button>
+<button class="key" id="btn-3">3</button>
+<button class="key" id="btn-sub">−</button>
+<button class="key" id="btn-comb">nCr</button>
+<button class="key" id="btn-perm">nPr</button>
+
+<!-- Row 8 -->
+<button class="key" id="btn-0">0</button>
+<button class="key" id="btn-dot">.</button>
+<button class="key" id="btn-sign">±</button>
+<button class="key" id="btn-add">+</button>
+<button class="key wide" id="btn-eq">=</button>
+
+<!-- Row 9 (Extra) -->
+<button class="key small" id="btn-clear">AC</button>
+<button class="key small" id="btn-del">DEL</button>
+<button class="key small" id="btn-ans">Ans</button>
+<button class="key small" id="btn-complex">CMPLX</button>
+<button class="key small" id="btn-matrix">MATRIX</button>
+<button class="key small" id="btn-stat">STAT</button>
+
+  </div>  <div class="mode-ind" id="modeInd">Mode: COMP • Angle: DEG • Shift: OFF • Alpha: OFF</div>
+  <div class="footer">Web-simulator: Casio fx-580 style — features implemented: COMP, CMPLX, MATRIX, STAT, EQN, TABLE (core).</div>
+</div><!-- Hidden elements to store matrices, variables --><input type="text" id="hiddenStor" class="hidden" /><script>
+// --- State ----------------------------------------------------------------
+const state = {
+  shift: false,
+  alpha: false,
+  mode: 'COMP', // COMP, CMPLX, MATRIX, STAT, EQN, TABLE
+  angle: 'DEG', // DEG or RAD
+  lastAns: 0,
+  matrices: {}, // store named matrices
+  vars: {},
+};
+
+// UI refs
+const topLine = document.getElementById('topLine');
+const mainLine = document.getElementById('mainLine');
+const modeInd = document.getElementById('modeInd');
+
+function updateModeIndicator(){
+  topLine.textContent = `MODE: ${state.mode}  |  ANG: ${state.angle}`;
+  modeInd.textContent = `Mode: ${state.mode} • Angle: ${state.angle} • Shift: ${state.shift? 'ON':'OFF'} • Alpha: ${state.alpha? 'ON':'OFF'}`;
+}
+updateModeIndicator();
+
+// --- Input buffer for expression (natural display emulation) ----------------
+let buffer = '';
+function push(str){ buffer += str; render(); }
+function popChar(){ buffer = buffer.slice(0,-1); render(); }
+function clrAll(){ buffer = ''; mainLine.textContent = '0'; }
+function render(){ mainLine.textContent = buffer || '0'; }
+
+// --- Helper math adapters --------------------------------------------------
+function degToRad(v){ return v * Math.PI / 180; }
+function radToDeg(v){ return v * 180 / Math.PI; }
+
+// factorial wrapper for math.js
+math.import({ factorial: function(n){ return math.factorial(n); } }, { override: true });
+
+// safeEvaluate: translates Casio-like tokens to mathjs expressions
+function safeEvaluate(expr){
+  // Replace unicode division/multiplication
+  expr = expr.replace(/×/g,'*').replace(/÷/g,'/');
+  // Ans support
+  expr = expr.replace(/Ans/g, '(' + (state.lastAns||0) + ')');
+  // pi, e
+  expr = expr.replace(/π/g, 'pi').replace(/PI/g,'pi');
+  // handle factorial like 5! -> factorial(5)
+  expr = expr.replace(/(\d+(?:\.\d+)?)!/g, 'factorial($1)');
+  // abs
+  expr = expr.replace(/abs\(/g,'abs(');
+
+  // trig handling depending on angle mode
+  if(state.angle === 'DEG'){
+    expr = expr.replace(/sin\(/g, 'sin(degToRad(');
+    expr = expr.replace(/cos\(/g, 'cos(degToRad(');
+    expr = expr.replace(/tan\(/g, 'tan(degToRad(');
+    expr = expr.replace(/asin\(/g, 'radToDeg(asin(');
+    expr = expr.replace(/acos\(/g, 'radToDeg(acos(');
+    expr = expr.replace(/atan\(/g, 'radToDeg(atan(');
+  }
+
+  // combination and permutation
+  expr = expr.replace(/nCr\(/g, 'combin(');
+  expr = expr.replace(/nPr\(/g, 'perm(');
+
+  return expr;
+}
+
+// mathjs helpers combin, perm
+math.import({ combin: function(n,k){ return math.combinations(n,k); }, perm: function(n,k){ return math.factorial(n)/math.factorial(n-k); }, degToRad, radToDeg }, { override:true });
+
+// --- Button wiring ---------------------------------------------------------
+const keyMap = {
+  'btn-shift': ()=>{ state.shift = !state.shift; updateModeIndicator(); },
+  'btn-alpha': ()=>{ state.alpha = !state.alpha; updateModeIndicator(); },
+  'btn-mode': ()=>{ // cycle modes
+      const modes=['COMP','CMPLX','MATRIX','STAT','EQN','TABLE'];
+      let i = modes.indexOf(state.mode);
+      state.mode = modes[(i+1)%modes.length]; updateModeIndicator(); clrAll();
+    },
+  'btn-clear': ()=>{ state.shift=false; state.alpha=false; updateModeIndicator(); clrAll(); },
+  'btn-del': ()=>{ popChar(); },
+  'btn-ans': ()=>{ push('Ans'); },
+  'btn-eq': ()=>{ evaluateBuffer(); },
+  'btn-0': ()=>push('0'), 'btn-1': ()=>push('1'), 'btn-2': ()=>push('2'), 'btn-3': ()=>push('3'),
+  'btn-4': ()=>push('4'), 'btn-5': ()=>push('5'), 'btn-6': ()=>push('6'), 'btn-7': ()=>push('7'),
+  'btn-8': ()=>push('8'), 'btn-9': ()=>push('9'), 'btn-dot': ()=>push('.'),
+  'btn-add': ()=>push('+'), 'btn-sub': ()=>push('-'), 'btn-mul': ()=>push('×'), 'btn-div': ()=>push('÷'),
+  'btn-pow': ()=>push('^'), 'btn-x2': ()=>push('^2'), 'btn-x3': ()=>push('^3'),
+  'btn-root': ()=>push('sqrt('), 'btn-cbrt': ()=>push('cbrt('), 'btn-fact': ()=>push('!'),
+  'btn-pi': ()=>push('π'), 'btn-e': ()=>push('e'), 'btn-exp': ()=>push('E'), 'btn-abs': ()=>push('abs('),
+  'btn-sin': ()=>push('sin('), 'btn-cos': ()=>push('cos('), 'btn-tan': ()=>push('tan('),
+  'btn-asin': ()=>push('asin('), 'btn-acos': ()=>push('acos('), 'btn-atan': ()=>push('atan('),
+  'btn-log': ()=>push('log10('), 'btn-ln': ()=>push('log('), 'btn-frac': ()=>push('/'), 'btn-1overx': ()=>push('1/('),
+  'btn-mod': ()=>push('mod('), 'btn-comb': ()=>push('nCr('), 'btn-perm': ()=>push('nPr('), 'btn-sign': ()=>toggleSign(),
+  'btn-complex': ()=>{ state.mode='CMPLX'; updateModeIndicator(); clrAll(); },
+  'btn-matrix': ()=>{ state.mode='MATRIX'; updateModeIndicator(); clrAll(); },
+  'btn-stat': ()=>{ state.mode='STAT'; updateModeIndicator(); clrAll(); }
+};
+
+for(const id in keyMap){ const el = document.getElementById(id); if(el) el.addEventListener('click', keyMap[id]); }
+
+// keyboard support
+document.addEventListener('keydown', (e)=>{
+  const k = e.key;
+  if(/^[0-9]$/.test(k)) push(k);
+  if(k==='Enter') evaluateBuffer();
+  if(k==='Backspace') popChar();
+  if(k==='.') push('.');
+  if(k==='+'||k==='-'||k==='*'||k==='/'||k==='^') push(k);
+});
+
+// toggle sign
+function toggleSign(){ if(buffer.startsWith('-')) buffer = buffer.slice(1); else buffer = '-' + buffer; render(); }
+
+// Evaluate depending on mode
+function evaluateBuffer(){
+  let expr = buffer;
+  if(!expr) return;
+
+  try{
+    if(state.mode === 'COMP'){
+      const mapped = safeEvaluate(expr);
+      const res = math.evaluate(mapped);
+      state.lastAns = res;
+      mainLine.textContent = formatResult(res);
+      buffer = ''+res;
+    } else if(state.mode === 'CMPLX'){
+      const mapped = safeEvaluate(expr.replace(/i/g,'i'));
+      const res = math.evaluate(mapped);
+      state.lastAns = res;
+      mainLine.textContent = formatResult(res);
+      buffer = ''+res;
+    } else if(state.mode === 'MATRIX'){
+      // evaluate matrix expression
+      const mapped = safeEvaluate(expr);
+      const res = math.evaluate(mapped);
+      state.lastAns = res;
+      mainLine.textContent = formatMatrix(res);
+      buffer = '';
+    } else if(state.mode === 'STAT'){
+      const arr = expr.split(',').map(s=>parseFloat(s.trim())).filter(x=>!isNaN(x));
+      const mean = math.mean(arr);
+      const sd = math.std(arr);
+      const sum = math.sum(arr);
+      const n = arr.length;
+      state.lastAns = mean;
+      mainLine.textContent = `n=${n} Σ=${round(sum)} μ=${round(mean)} σ=${round(sd)}`;
+      buffer='';
+    } else if(state.mode === 'EQN'){
+      const coeffs = parseQuadraticCoeffs(expr);
+      if(coeffs){
+        const [a,b,c] = coeffs;
+        const disc = b*b - 4*a*c;
+        if(disc < 0){
+          const r1 = math.complex((-b)/(2*a), Math.sqrt(-disc)/(2*a));
+          const r2 = math.complex((-b)/(2*a), -Math.sqrt(-disc)/(2*a));
+          mainLine.textContent = `x=${formatResult(r1)}, ${formatResult(r2)}`;
+          state.lastAns = [r1,r2];
+        } else {
+          const r1 = (-b + Math.sqrt(disc))/(2*a);
+          const r2 = (-b - Math.sqrt(disc))/(2*a);
+          mainLine.textContent = `x=${round(r1)}, ${round(r2)}`;
+          state.lastAns = [r1,r2];
+        }
+      } else {
+        mainLine.textContent = 'Cannot parse eqn';
+      }
+      buffer='';
+    } else if(state.mode === 'TABLE'){
+      const parts = expr.split(';').map(s=>s.trim());
+      if(parts.length>=2){
+        const fx = parts[0];
+        const a = parseFloat(parts[1]);
+        const b = parseFloat(parts[2]||a);
+        const step = parseFloat(parts[3]||1);
+        let out = '';
+        for(let x=a;x<=b+1e-9;x+=step){
+          const mapped = safeEvaluate(fx.replace(/x/g, '('+x+')'));
+          const y = math.evaluate(mapped);
+          out += `x=${round(x)} → ${formatResult(y)}\n`;
+        }
+        mainLine.textContent = out;
+        buffer='';
+      } else mainLine.textContent='TABLE syntax: f(x);start;end;step';
+    }
+  } catch(err){ console.error(err); mainLine.textContent = 'Error'; }
+  updateModeIndicator();
+}
+
+function parseQuadraticCoeffs(s){
+  try{
+    s = s.replace(/\s+/g,'');
+    // normalize: replace leading - with 0-
+    if(s[0]==='-') s = '0'+s;
+    const aMatch = s.match(/([+-]?\d*\.?\d*)x\^2/);
+    const bMatch = s.match(/([+-]?\d*\.?\d*)x(?!\^)/);
+    const cMatch = s.match(/([+-]?\d+\.?\d*)(?![x\^\d])/g);
+    const a = aMatch ? parseFloat(aMatch[1]||'1') : 0;
+    const b = bMatch ? parseFloat(bMatch[1]||'1') : 0;
+    // get last numeric token as c
+    let c = 0;
+    if(cMatch){
+      const nums = cMatch.map(x=>parseFloat(x));
+      c = nums.length? nums[nums.length-1] : 0;
+    }
+    if(a===0 && b===0 && c===0) return null;
+    return [a,b,c];
+  } catch(e){ return null; }
+}
+
+function formatResult(v){
+  if(v === null || v === undefined) return '0';
+  if(typeof v === 'number') return round(v);
+  if(math.typeOf && math.typeOf(v) === 'Complex'){
+    const re = round(v.re); const im = round(v.im);
+    return `${re}${im>=0?'+':''}${im}i`;
+  }
+  if(Array.isArray(v) || (math.typeOf && math.typeOf(v) === 'Matrix')) return formatMatrix(v);
+  return String(v);
+}
+
+function formatMatrix(m){
+  try{
+    const mat = math.matrix(m);
+    const size = mat.size();
+    if(size.length===1) return '['+mat.toArray().map(round).join(', ')+']';
+    const rows = size[0];
+    const cols = size[1];
+    let out = '';
+    for(let r=0;r<rows;r++){
+      let row = '[';
+      for(let c=0;c<cols;c++){
+        row += round(mat.get([r,c]));
+        if(c<cols-1) row += ', ';
+      }
+      row += ']\n'; out += row;
+    }
+    return out;
+  } catch(e){ return String(m); }
+}
+
+function round(x){
+  if(typeof x==='number'){
+    if(Math.abs(x) < 1e-12) return '0';
+    if(Math.abs(x) < 1e6) return (Math.round(x*1e10)/1e10).toString();
+    return x.toExponential(10);
+  }
+  return x+'';
+}
+
+// expose a quick API to toggle angle mode (for user)
+window.toggleAngle = function(){ state.angle = (state.angle==='DEG')?'RAD':'DEG'; updateModeIndicator(); }
+
+// initial render
+render();
+</script></body>
+</html>
